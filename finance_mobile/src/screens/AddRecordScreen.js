@@ -15,6 +15,7 @@ const AddRecordScreen = () => {
   });
 
   const [result, setResult] = useState('');
+  const [isError, setIsError] = useState(false);
 
   const handleInputChange = (name, value) => {
     setFormData({ ...formData, [name]: value });
@@ -28,6 +29,7 @@ const AddRecordScreen = () => {
 
   const addExpenseRecord = async () => {
     try {
+      setIsError(false);
       if (!formData.salary || formData.salary.trim() === '') {
         Alert.alert('Error', 'Please enter a salary!');
         return;
@@ -84,12 +86,15 @@ const AddRecordScreen = () => {
         goal: 'Emergency'
       });
     } catch (e) {
+      setIsError(true);
+      setResult('Error adding record. Please enter valid numeric values.');
       Alert.alert('Error', 'Please enter valid values!');
     }
   };
 
   const calculateSavings = () => {
     try {
+      setIsError(false);
       const salary = parseNumeric(formData.salary);
       const totalExp = ['transport', 'food', 'internet', 'credit', 'personal']
         .reduce((sum, key) => sum + parseNumeric(formData[key]), 0);
@@ -98,11 +103,13 @@ const AddRecordScreen = () => {
 
       setResult(`Salary: ${salary.toLocaleString()}\nExpenses: ${totalExp.toLocaleString()}\nNet: ${net.toLocaleString()}\nSavings (15%): ${Math.floor(savings).toLocaleString()}`);
     } catch (e) {
+      setIsError(true);
       setResult('Error in data!');
     }
   };
 
   const clearAllFields = () => {
+    setIsError(false);
     setFormData({
       date: '',
       salary: '',
@@ -136,25 +143,42 @@ const AddRecordScreen = () => {
             onChangeText={(text) => handleInputChange(field.name, text)}
             keyboardType={field.keyboardType || 'default'}
             placeholder={field.label}
+            accessibilityLabel={field.label}
+            accessibilityHint={`Enter ${field.label.toLowerCase()}`}
           />
         </View>
       ))}
 
-      <TouchableOpacity style={styles.button} onPress={addExpenseRecord}>
+      <TouchableOpacity
+        style={styles.button}
+        onPress={addExpenseRecord}
+        accessibilityRole="button"
+        accessibilityLabel="Add New Record"
+      >
         <Text style={styles.buttonText}>Add New Record</Text>
       </TouchableOpacity>
 
-      <TouchableOpacity style={styles.button} onPress={calculateSavings}>
+      <TouchableOpacity
+        style={styles.button}
+        onPress={calculateSavings}
+        accessibilityRole="button"
+        accessibilityLabel="Calculate Savings"
+      >
         <Text style={styles.buttonText}>Calculate Savings</Text>
       </TouchableOpacity>
 
-      <TouchableOpacity style={[styles.button, styles.clearButton]} onPress={clearAllFields}>
+      <TouchableOpacity
+        style={[styles.button, styles.clearButton]}
+        onPress={clearAllFields}
+        accessibilityRole="button"
+        accessibilityLabel="Clear All fields"
+      >
         <Text style={styles.buttonText}>Clear All</Text>
       </TouchableOpacity>
 
       {result ? (
         <View style={styles.resultContainer}>
-          <Text style={styles.resultText}>{result}</Text>
+          <Text style={[styles.resultText, { color: isError ? '#C62828' : '#2E7D32' }]}>{result}</Text>
         </View>
       ) : null}
     </ScrollView>
@@ -212,7 +236,7 @@ const styles = StyleSheet.create({
   },
   resultText: {
     fontSize: 14,
-    color: '#2E7D32',
+    fontWeight: 'bold',
     textAlign: 'center',
   },
 });
