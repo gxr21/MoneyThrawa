@@ -15,6 +15,7 @@ const AddRecordScreen = () => {
   });
 
   const [result, setResult] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
 
   const handleInputChange = (name, value) => {
     setFormData({ ...formData, [name]: value });
@@ -27,6 +28,8 @@ const AddRecordScreen = () => {
   };
 
   const addExpenseRecord = async () => {
+    if (isSaving) return;
+    setIsSaving(true);
     try {
       if (!formData.salary || formData.salary.trim() === '') {
         Alert.alert('Error', 'Please enter a salary!');
@@ -85,6 +88,8 @@ const AddRecordScreen = () => {
       });
     } catch (e) {
       Alert.alert('Error', 'Please enter valid values!');
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -119,14 +124,14 @@ const AddRecordScreen = () => {
   return (
     <ScrollView style={styles.container}>
       {[
-        { label: 'Date (e.g., 09/15/2025)', name: 'date' },
-        { label: 'Total Salary', name: 'salary', keyboardType: 'numeric' },
-        { label: 'Transportation', name: 'transport', keyboardType: 'numeric' },
-        { label: 'Food + Drinks', name: 'food', keyboardType: 'numeric' },
-        { label: 'Internet', name: 'internet', keyboardType: 'numeric' },
-        { label: 'Credit Card', name: 'credit', keyboardType: 'numeric' },
-        { label: 'Personal Needs', name: 'personal', keyboardType: 'numeric' },
-        { label: 'Savings Goal', name: 'goal' },
+        { label: '📅 Date', name: 'date', placeholder: 'MM/DD/YYYY (optional)', hint: 'Enter the record date or leave blank for today' },
+        { label: '💰 Total Salary', name: 'salary', keyboardType: 'numeric', placeholder: 'e.g. 5000', hint: 'Enter your total monthly salary' },
+        { label: '🚗 Transportation', name: 'transport', keyboardType: 'numeric', placeholder: 'e.g. 200', hint: 'Monthly transportation costs' },
+        { label: '🍽️ Food + Drinks', name: 'food', keyboardType: 'numeric', placeholder: 'e.g. 600', hint: 'Monthly food and beverage costs' },
+        { label: '🌐 Internet', name: 'internet', keyboardType: 'numeric', placeholder: 'e.g. 50', hint: 'Monthly internet and data costs' },
+        { label: '💳 Credit Card', name: 'credit', keyboardType: 'numeric', placeholder: 'e.g. 300', hint: 'Monthly credit card payments' },
+        { label: '👤 Personal Needs', name: 'personal', keyboardType: 'numeric', placeholder: 'e.g. 150', hint: 'Other personal expenditures' },
+        { label: '🎯 Savings Goal', name: 'goal', placeholder: 'e.g. Emergency', hint: 'What are you saving for?' },
       ].map((field) => (
         <View key={field.name} style={styles.inputContainer}>
           <Text style={styles.label}>{field.label}</Text>
@@ -135,25 +140,48 @@ const AddRecordScreen = () => {
             value={formData[field.name]}
             onChangeText={(text) => handleInputChange(field.name, text)}
             keyboardType={field.keyboardType || 'default'}
-            placeholder={field.label}
+            placeholder={field.placeholder || field.label}
+            accessibilityLabel={field.label}
+            accessibilityHint={field.hint}
           />
         </View>
       ))}
 
-      <TouchableOpacity style={styles.button} onPress={addExpenseRecord}>
-        <Text style={styles.buttonText}>Add New Record</Text>
+      <TouchableOpacity
+        style={[styles.button, isSaving && styles.disabledButton]}
+        onPress={addExpenseRecord}
+        disabled={isSaving}
+        accessibilityRole="button"
+        accessibilityLabel={isSaving ? 'Saving record' : 'Add New Record'}
+        accessibilityHint="Saves the current expense data to your records"
+      >
+        <Text style={styles.buttonText}>
+          {isSaving ? 'Saving...' : 'Add New Record'}
+        </Text>
       </TouchableOpacity>
 
-      <TouchableOpacity style={styles.button} onPress={calculateSavings}>
+      <TouchableOpacity
+        style={styles.button}
+        onPress={calculateSavings}
+        accessibilityRole="button"
+        accessibilityLabel="Calculate Savings"
+        accessibilityHint="Calculates estimated savings based on the values above"
+      >
         <Text style={styles.buttonText}>Calculate Savings</Text>
       </TouchableOpacity>
 
-      <TouchableOpacity style={[styles.button, styles.clearButton]} onPress={clearAllFields}>
+      <TouchableOpacity
+        style={[styles.button, styles.clearButton]}
+        onPress={clearAllFields}
+        accessibilityRole="button"
+        accessibilityLabel="Clear All"
+        accessibilityHint="Resets all input fields to their default values"
+      >
         <Text style={styles.buttonText}>Clear All</Text>
       </TouchableOpacity>
 
       {result ? (
-        <View style={styles.resultContainer}>
+        <View style={styles.resultContainer} accessibilityLiveRegion="polite">
           <Text style={styles.resultText}>{result}</Text>
         </View>
       ) : null}
@@ -202,6 +230,9 @@ const styles = StyleSheet.create({
     color: 'white',
     fontSize: 16,
     fontWeight: 'bold',
+  },
+  disabledButton: {
+    backgroundColor: '#A5D6A7',
   },
   resultContainer: {
     marginTop: 10,
