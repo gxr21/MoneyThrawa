@@ -15,6 +15,7 @@ const AddRecordScreen = () => {
   });
 
   const [result, setResult] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
 
   const handleInputChange = (name, value) => {
     setFormData({ ...formData, [name]: value });
@@ -32,6 +33,8 @@ const AddRecordScreen = () => {
         Alert.alert('Error', 'Please enter a salary!');
         return;
       }
+
+      setIsSaving(true);
 
       const dateStr = formData.date || new Date().toLocaleDateString();
       const salary = parseNumeric(formData.salary);
@@ -85,6 +88,8 @@ const AddRecordScreen = () => {
       });
     } catch (e) {
       Alert.alert('Error', 'Please enter valid values!');
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -103,17 +108,30 @@ const AddRecordScreen = () => {
   };
 
   const clearAllFields = () => {
-    setFormData({
-      date: '',
-      salary: '',
-      transport: '',
-      food: '',
-      internet: '',
-      credit: '',
-      personal: '',
-      goal: 'Emergency'
-    });
-    setResult('All fields cleared!');
+    Alert.alert(
+      'Clear All Fields',
+      'Are you sure you want to clear all input fields?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Clear',
+          style: 'destructive',
+          onPress: () => {
+            setFormData({
+              date: '',
+              salary: '',
+              transport: '',
+              food: '',
+              internet: '',
+              credit: '',
+              personal: '',
+              goal: 'Emergency'
+            });
+            setResult('All fields cleared!');
+          }
+        },
+      ]
+    );
   };
 
   return (
@@ -136,19 +154,36 @@ const AddRecordScreen = () => {
             onChangeText={(text) => handleInputChange(field.name, text)}
             keyboardType={field.keyboardType || 'default'}
             placeholder={field.label}
+            accessibilityLabel={`Input for ${field.label}`}
           />
         </View>
       ))}
 
-      <TouchableOpacity style={styles.button} onPress={addExpenseRecord}>
-        <Text style={styles.buttonText}>Add New Record</Text>
+      <TouchableOpacity
+        style={[styles.button, isSaving && { opacity: 0.7 }]}
+        onPress={addExpenseRecord}
+        disabled={isSaving}
+        accessibilityLabel="Add new expense record"
+        accessibilityRole="button"
+      >
+        <Text style={styles.buttonText}>{isSaving ? 'Adding...' : 'Add New Record'}</Text>
       </TouchableOpacity>
 
-      <TouchableOpacity style={styles.button} onPress={calculateSavings}>
+      <TouchableOpacity
+        style={styles.button}
+        onPress={calculateSavings}
+        accessibilityLabel="Calculate potential savings"
+        accessibilityRole="button"
+      >
         <Text style={styles.buttonText}>Calculate Savings</Text>
       </TouchableOpacity>
 
-      <TouchableOpacity style={[styles.button, styles.clearButton]} onPress={clearAllFields}>
+      <TouchableOpacity
+        style={[styles.button, styles.clearButton]}
+        onPress={clearAllFields}
+        accessibilityLabel="Clear all input fields"
+        accessibilityRole="button"
+      >
         <Text style={styles.buttonText}>Clear All</Text>
       </TouchableOpacity>
 
