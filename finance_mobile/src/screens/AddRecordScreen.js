@@ -103,17 +103,30 @@ const AddRecordScreen = () => {
   };
 
   const clearAllFields = () => {
-    setFormData({
-      date: '',
-      salary: '',
-      transport: '',
-      food: '',
-      internet: '',
-      credit: '',
-      personal: '',
-      goal: 'Emergency'
-    });
-    setResult('All fields cleared!');
+    Alert.alert(
+      'Clear All',
+      'Are you sure you want to clear all fields? This action cannot be undone.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Clear',
+          style: 'destructive',
+          onPress: () => {
+            setFormData({
+              date: '',
+              salary: '',
+              transport: '',
+              food: '',
+              internet: '',
+              credit: '',
+              personal: '',
+              goal: 'Emergency'
+            });
+            setResult('All fields cleared!');
+          }
+        },
+      ]
+    );
   };
 
   return (
@@ -136,19 +149,38 @@ const AddRecordScreen = () => {
             onChangeText={(text) => handleInputChange(field.name, text)}
             keyboardType={field.keyboardType || 'default'}
             placeholder={field.label}
+            accessibilityLabel={field.label}
           />
         </View>
       ))}
 
-      <TouchableOpacity style={styles.button} onPress={addExpenseRecord}>
+      <TouchableOpacity
+        style={styles.button}
+        onPress={addExpenseRecord}
+        accessibilityLabel="Add New Record"
+        accessibilityRole="button"
+        accessibilityHint="Adds the current expense record to your history"
+      >
         <Text style={styles.buttonText}>Add New Record</Text>
       </TouchableOpacity>
 
-      <TouchableOpacity style={styles.button} onPress={calculateSavings}>
+      <TouchableOpacity
+        style={styles.button}
+        onPress={calculateSavings}
+        accessibilityLabel="Calculate Savings"
+        accessibilityRole="button"
+        accessibilityHint="Calculates the potential savings based on the entered data"
+      >
         <Text style={styles.buttonText}>Calculate Savings</Text>
       </TouchableOpacity>
 
-      <TouchableOpacity style={[styles.button, styles.clearButton]} onPress={clearAllFields}>
+      <TouchableOpacity
+        style={[styles.button, styles.clearButton]}
+        onPress={clearAllFields}
+        accessibilityLabel="Clear All Fields"
+        accessibilityRole="button"
+        accessibilityHint="Clears all the data entered in the form"
+      >
         <Text style={styles.buttonText}>Clear All</Text>
       </TouchableOpacity>
 
