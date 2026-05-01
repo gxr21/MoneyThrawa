@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, Alert } from 'react-native';
+import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, Alert, ActivityIndicator } from 'react-native';
 import DataManager from '../services/DataManager';
 
 const AddRecordScreen = () => {
@@ -15,6 +15,7 @@ const AddRecordScreen = () => {
   });
 
   const [result, setResult] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
 
   const handleInputChange = (name, value) => {
     setFormData({ ...formData, [name]: value });
@@ -27,6 +28,8 @@ const AddRecordScreen = () => {
   };
 
   const addExpenseRecord = async () => {
+    if (isSaving) return;
+    setIsSaving(true);
     try {
       if (!formData.salary || formData.salary.trim() === '') {
         Alert.alert('Error', 'Please enter a salary!');
@@ -85,6 +88,8 @@ const AddRecordScreen = () => {
       });
     } catch (e) {
       Alert.alert('Error', 'Please enter valid values!');
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -103,21 +108,37 @@ const AddRecordScreen = () => {
   };
 
   const clearAllFields = () => {
-    setFormData({
-      date: '',
-      salary: '',
-      transport: '',
-      food: '',
-      internet: '',
-      credit: '',
-      personal: '',
-      goal: 'Emergency'
-    });
-    setResult('All fields cleared!');
+    Alert.alert(
+      'Clear All Fields',
+      'Are you sure you want to clear all input fields? This action cannot be undone.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Clear All',
+          style: 'destructive',
+          onPress: () => {
+            setFormData({
+              date: '',
+              salary: '',
+              transport: '',
+              food: '',
+              internet: '',
+              credit: '',
+              personal: '',
+              goal: 'Emergency'
+            });
+            setResult('All fields cleared!');
+          }
+        },
+      ]
+    );
   };
 
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView
+      style={styles.container}
+      keyboardShouldPersistTaps="handled"
+    >
       {[
         { label: 'Date (e.g., 09/15/2025)', name: 'date' },
         { label: 'Total Salary', name: 'salary', keyboardType: 'numeric' },
@@ -140,15 +161,38 @@ const AddRecordScreen = () => {
         </View>
       ))}
 
-      <TouchableOpacity style={styles.button} onPress={addExpenseRecord}>
-        <Text style={styles.buttonText}>Add New Record</Text>
+      <TouchableOpacity
+        style={[styles.button, isSaving && styles.disabledButton]}
+        onPress={addExpenseRecord}
+        disabled={isSaving}
+        accessibilityLabel="Add new expense record"
+        accessibilityRole="button"
+        accessibilityHint="Saves the current form data as a new expense record"
+      >
+        {isSaving ? (
+          <ActivityIndicator color="white" />
+        ) : (
+          <Text style={styles.buttonText}>Add New Record</Text>
+        )}
       </TouchableOpacity>
 
-      <TouchableOpacity style={styles.button} onPress={calculateSavings}>
+      <TouchableOpacity
+        style={styles.button}
+        onPress={calculateSavings}
+        accessibilityLabel="Calculate potential savings"
+        accessibilityRole="button"
+        accessibilityHint="Calculates 15% savings based on the current salary and expenses entered"
+      >
         <Text style={styles.buttonText}>Calculate Savings</Text>
       </TouchableOpacity>
 
-      <TouchableOpacity style={[styles.button, styles.clearButton]} onPress={clearAllFields}>
+      <TouchableOpacity
+        style={[styles.button, styles.clearButton]}
+        onPress={clearAllFields}
+        accessibilityLabel="Clear all form fields"
+        accessibilityRole="button"
+        accessibilityHint="Resets all input fields in the form to their default values"
+      >
         <Text style={styles.buttonText}>Clear All</Text>
       </TouchableOpacity>
 
@@ -194,6 +238,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 10,
+  },
+  disabledButton: {
+    backgroundColor: '#A5D6A7',
   },
   clearButton: {
     backgroundColor: '#C62828',
