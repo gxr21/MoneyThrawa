@@ -1,0 +1,3 @@
+## 2025-05-14 - Mobile Form UX and Accessibility Enhancements
+**Learning:** Destructive actions (like clearing a form) require confirmation alerts to prevent data loss. On mobile, `ScrollView` needs `keyboardShouldPersistTaps="handled"` for better interaction when the keyboard is open. Accessibility in React Native relies on `accessibilityLabel`, `accessibilityRole`, and `accessibilityHint` instead of web ARIA attributes.
+**Action:** Always implement confirmation alerts for destructive actions, ensure `ScrollView` tap persistence in forms, and use native React Native accessibility props for screen reader support.
