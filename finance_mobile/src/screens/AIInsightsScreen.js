@@ -43,11 +43,21 @@ const AIInsightsScreen = () => {
       </ScrollView>
 
       <View style={styles.buttonRow}>
-        <TouchableOpacity style={[styles.button, styles.analyzeBtn]} onPress={showAIAnalysis}>
+        <TouchableOpacity
+          style={[styles.button, styles.analyzeBtn]}
+          onPress={showAIAnalysis}
+          accessibilityLabel="Analyze Data"
+          accessibilityRole="button"
+        >
           <Text style={styles.buttonText}>Data Analysis</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity style={[styles.button, styles.tipsBtn]} onPress={showRandomTips}>
+        <TouchableOpacity
+          style={[styles.button, styles.tipsBtn]}
+          onPress={showRandomTips}
+          accessibilityLabel="Show Random Tips"
+          accessibilityRole="button"
+        >
           <Text style={styles.buttonText}>Random Tips</Text>
         </TouchableOpacity>
       </View>
