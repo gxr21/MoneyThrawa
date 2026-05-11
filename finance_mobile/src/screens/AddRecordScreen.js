@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, Alert } from 'react-native';
+import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, Alert, ActivityIndicator } from 'react-native';
 import DataManager from '../services/DataManager';
 
 const AddRecordScreen = () => {
+  const [isSaving, setIsSaving] = useState(false);
   const [formData, setFormData] = useState({
     date: '',
     salary: '',
@@ -27,12 +28,15 @@ const AddRecordScreen = () => {
   };
 
   const addExpenseRecord = async () => {
+    if (isSaving) return;
+
     try {
       if (!formData.salary || formData.salary.trim() === '') {
         Alert.alert('Error', 'Please enter a salary!');
         return;
       }
 
+      setIsSaving(true);
       const dateStr = formData.date || new Date().toLocaleDateString();
       const salary = parseNumeric(formData.salary);
       const transport = parseNumeric(formData.transport);
@@ -85,6 +89,8 @@ const AddRecordScreen = () => {
       });
     } catch (e) {
       Alert.alert('Error', 'Please enter valid values!');
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -103,21 +109,34 @@ const AddRecordScreen = () => {
   };
 
   const clearAllFields = () => {
-    setFormData({
-      date: '',
-      salary: '',
-      transport: '',
-      food: '',
-      internet: '',
-      credit: '',
-      personal: '',
-      goal: 'Emergency'
-    });
-    setResult('All fields cleared!');
+    Alert.alert(
+      'Confirm Clear',
+      'Are you sure you want to clear all fields?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Clear All',
+          style: 'destructive',
+          onPress: () => {
+            setFormData({
+              date: '',
+              salary: '',
+              transport: '',
+              food: '',
+              internet: '',
+              credit: '',
+              personal: '',
+              goal: 'Emergency'
+            });
+            setResult('All fields cleared!');
+          }
+        },
+      ]
+    );
   };
 
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView style={styles.container} keyboardShouldPersistTaps="handled">
       {[
         { label: 'Date (e.g., 09/15/2025)', name: 'date' },
         { label: 'Total Salary', name: 'salary', keyboardType: 'numeric' },
@@ -140,15 +159,35 @@ const AddRecordScreen = () => {
         </View>
       ))}
 
-      <TouchableOpacity style={styles.button} onPress={addExpenseRecord}>
-        <Text style={styles.buttonText}>Add New Record</Text>
+      <TouchableOpacity
+        style={styles.button}
+        onPress={addExpenseRecord}
+        disabled={isSaving}
+        accessibilityLabel="Add new expense record"
+        accessibilityRole="button"
+      >
+        {isSaving ? (
+          <ActivityIndicator color="white" />
+        ) : (
+          <Text style={styles.buttonText}>Add New Record</Text>
+        )}
       </TouchableOpacity>
 
-      <TouchableOpacity style={styles.button} onPress={calculateSavings}>
+      <TouchableOpacity
+        style={styles.button}
+        onPress={calculateSavings}
+        accessibilityLabel="Calculate potential savings"
+        accessibilityRole="button"
+      >
         <Text style={styles.buttonText}>Calculate Savings</Text>
       </TouchableOpacity>
 
-      <TouchableOpacity style={[styles.button, styles.clearButton]} onPress={clearAllFields}>
+      <TouchableOpacity
+        style={[styles.button, styles.clearButton]}
+        onPress={clearAllFields}
+        accessibilityLabel="Clear all input fields"
+        accessibilityRole="button"
+      >
         <Text style={styles.buttonText}>Clear All</Text>
       </TouchableOpacity>
 
