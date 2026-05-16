@@ -1,0 +1,3 @@
+## 2025-05-14 - AddRecordScreen UX and Accessibility Enhancements
+**Learning:** In React Native forms, interactive elements need specific accessibility attributes like `accessibilityState={{ busy: isSaving }}` during async operations to inform screen readers. Destructive actions like "Clear All" should always have a confirmation `Alert` to prevent data loss. `keyboardShouldPersistTaps="handled"` on the wrapping `ScrollView` is essential for a fluid form experience.
+**Action:** Always implement loading states with visual feedback and accessibility state markers for async actions. Use confirmation dialogs for destructive UI actions and ensure proper keyboard interaction settings in ScrollView-based forms.
