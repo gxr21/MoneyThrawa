@@ -1,0 +1,3 @@
+## 2025-05-15 - [AddRecordScreen Improvements]
+**Learning:** Destructive actions like "Clear All" in forms should always have a confirmation dialog to prevent accidental data loss. Asynchronous buttons benefit significantly from loading indicators and disabled states to prevent double-submissions and provide user feedback. Adding keyboardShouldPersistTaps="handled" to ScrollViews containing forms ensures a better experience when interacting with buttons while the keyboard is open.
+**Action:** Always implement confirmation for destructive actions and loading states for async operations. Ensure ScrollViews with forms have keyboardShouldPersistTaps properly configured.
