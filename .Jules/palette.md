@@ -1,0 +1,3 @@
+## 2026-06-14 - Enhanced Feedback and Accessibility in AddRecordScreen
+**Learning:** Adding loading states (ActivityIndicator) and disabling buttons during async operations prevents duplicate data submissions and provides clear visual feedback. Confirmation dialogs for destructive actions like "Clear All" are essential to prevent accidental data loss. Proper accessibility props (accessibilityLabel, accessibilityRole, accessibilityState) ensure the app is usable with screen readers.
+**Action:** Always implement 'isSaving' states for async actions and use 'Alert.alert' for destructive UI interactions in React Native.
