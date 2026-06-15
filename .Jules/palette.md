@@ -1,0 +1,3 @@
+## 2026-06-15 - [AddRecordScreen UX Enhancements]
+**Learning:** In React Native ScrollViews containing interactive forms, `keyboardShouldPersistTaps="handled"` is critical for ensuring that submit buttons are responsive while the keyboard is visible. Additionally, implementing an `isSaving` state with an `ActivityIndicator` and button disabling prevents race conditions and provides essential feedback during asynchronous data persistence.
+**Action:** Always include `keyboardShouldPersistTaps="handled"` on form-heavy ScrollViews and implement explicit loading states for any button triggering an `AsyncStorage` write.
