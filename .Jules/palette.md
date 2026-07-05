@@ -1,0 +1,3 @@
+## 2026-07-05 - Persistent Accessibility Labels and Keyboard UX in Forms
+**Learning:** In React Native, when a button's child text is replaced by a loading indicator (ActivityIndicator), screen readers lose the button's context unless an 'accessibilityLabel' is explicitly defined on the 'TouchableOpacity'. Additionally, using 'keyboardShouldPersistTaps="handled"' on a 'ScrollView' ensures that interactive elements (like submit buttons) respond to the first tap even when the keyboard is visible, improving task flow.
+**Action:** Always define 'accessibilityLabel' on buttons that have dynamic content and use 'keyboardShouldPersistTaps="handled"' on ScrollView-based forms.
